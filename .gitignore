@@ -1,0 +1,31 @@
+/generated/prisma
+
+# Node.js
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Prisma
+prisma/.env
+prisma/migrations/
+
+# Database
+*.sqlite
+*.db
+
+# IDE / Editor
+.vscode/
+.idea/
+.DS_Store
+
+#Seed files
+prisma/seed.ts

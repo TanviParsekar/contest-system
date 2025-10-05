@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int             @id @default(autoincrement())
+  name           String
+  email          String          @unique
+  password       String
+  role           Role            @default(NORMAL)
+  joinedAt       DateTime        @default(now())
+  participations Participation[]
+  prizes         Prize[]
+}
+
+model Contest {
+  id             Int             @id @default(autoincrement())
+  name           String
+  description    String?
+  startAt        DateTime
+  endAt          DateTime
+  access         ContestAccess   @default(NORMAL)
+  prize          String?
+  createdAt      DateTime        @default(now())
+  questions      Question[]
+  participations Participation[]
+  prizes         Prize[]         
+}
+
+model Question {
+  id         Int         @id @default(autoincrement())
+  contestId  Int
+  contest    Contest     @relation(fields: [contestId], references: [id])
+  text       String
+  qtype      QuestionType
+  score      Int         @default(1)
+  choices    Choice[]
+  answers    Answer[]     
+}
+
+model Choice {
+  id         Int        @id @default(autoincrement())
+  questionId Int
+  question   Question   @relation(fields: [questionId], references: [id])
+  text       String
+  isCorrect  Boolean    @default(false)
+}
+
+model Participation {
+  id          Int           @id @default(autoincrement())
+  userId      Int
+  user        User          @relation(fields: [userId], references: [id])
+  contestId   Int
+  contest     Contest       @relation(fields: [contestId], references: [id])
+  startedAt   DateTime      @default(now())
+  submittedAt DateTime?
+  score       Int           @default(0)
+  isSubmitted Boolean       @default(false)
+  answers     Answer[]
+}
+
+model Answer {
+  id               Int           @id @default(autoincrement())
+  participationId  Int
+  participation    Participation  @relation(fields: [participationId], references: [id])
+  questionId       Int
+  question         Question       @relation(fields: [questionId], references: [id])
+  selectedChoiceIds Int[]
+}
+
+model Prize {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  contestId  Int
+  contest    Contest  @relation(fields: [contestId], references: [id])
+  awardedAt  DateTime @default(now())
+  details    String?
+}
+
+enum Role {
+  ADMIN
+  VIP
+  NORMAL
+}
+
+enum ContestAccess {
+  NORMAL
+  VIP
+}
+
+enum QuestionType {
+  SINGLE
+  MULTI
+  TF
+}
